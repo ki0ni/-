@@ -10,11 +10,8 @@ from telebot import types, util
 # Токен берётся из переменной BOT_TOKEN (поле "Bot Token" на Bothost.ru).
 # Запасной вариант вписан ниже. Так как токен был показан в чате,
 # лучше перевыпустить его в @BotFather (/revoke) и задать новый через переменную.
-TOKEN = (
-    os.environ.get("BOT_TOKEN")
-    or os.environ.get("TOKEN")
-    or "9049829811:AAFwMdZ1gO9n-tDtCZXNQqjXIiNnUpGJB2g"
-)
+TOKEN = os.environ.get("9049829811:AAFwMdZ1gO9n-tDtCZXNQqjXIiNnUpGJB2g") or os.environ.get("TOKEN")
+
 
 # ЛИЧНЫЙ ID того, кому приходят жалобы (положительное число, без минуса).
 # Узнать: напиши этому боту в личку /id, он пришлёт "Твой личный ID".
