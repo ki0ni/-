@@ -16,8 +16,10 @@ TOKEN = (
     or "9049829811:AAFwMdZ1gO9n-tDtCZXNQqjXIiNnUpGJB2g"
 )
 
-# Админ-группа, куда приходят жалобы (бот должен быть в ней участником/админом)
-ADMIN_GROUP_ID = -1005970240034
+# ЛИЧНЫЙ ID того, кому приходят жалобы (положительное число, без минуса).
+# Узнать: напиши этому боту в личку /id, он пришлёт "Твой личный ID".
+# Важно: сначала нажми /start у этого бота, иначе он не сможет тебе писать.
+OWNER_ID = 8224184396
 
 RULES_URL = "https://t.me/rulesninecore/7"
 CONTACT_URL = "https://t.me/ninecoreHELP_bot"
@@ -64,16 +66,8 @@ def rules_kb():
 
 
 def is_admin(message):
-    """Админ ли автор сообщения в админ-группе."""
-    # Анонимный админ (пишет от имени группы)
-    if message.sender_chat and message.sender_chat.id == message.chat.id:
-        return True
-    try:
-        member = bot.get_chat_member(message.chat.id, message.from_user.id)
-        return member.status in ("administrator", "creator")
-    except Exception as e:
-        print(f"Не удалось проверить админа: {e}")
-        return False
+    """Отвечать на жалобы может только владелец."""
+    return OWNER_ID > 0 and message.from_user is not None and message.from_user.id == OWNER_ID
 
 
 # ================= ПРАВИЛА ПОД ПОСТАМИ КАНАЛА =================
@@ -117,7 +111,7 @@ def post_rules(message):
 
 # ================= ОТВЕТ АДМИНА НА ЖАЛОБУ =================
 def _is_admin_reply(m):
-    if m.chat.id != ADMIN_GROUP_ID or not m.reply_to_message:
+    if OWNER_ID <= 0 or m.chat.id != OWNER_ID or not m.reply_to_message:
         return False
     if m.content_type == "text" and m.text.startswith("/"):
         return False
@@ -202,13 +196,18 @@ def receive_complaint(message):
         "↩️ Ответь реплаем на это или следующее сообщение, и ответ уйдёт автору."
     )
 
+    if OWNER_ID <= 0:
+        print("OWNER_ID не задан в коде, жалобы некуда отправлять!")
+        bot.send_message(message.chat.id, "⚠️ Бот ещё не настроен администратором. Попробуй позже.")
+        return
+
     try:
-        head_msg = bot.send_message(ADMIN_GROUP_ID, header, parse_mode="HTML")
-        copied = bot.copy_message(ADMIN_GROUP_ID, message.chat.id, message.message_id)
+        head_msg = bot.send_message(OWNER_ID, header, parse_mode="HTML")
+        copied = bot.copy_message(OWNER_ID, message.chat.id, message.message_id)
         complaint_map[head_msg.message_id] = user.id
         complaint_map[copied.message_id] = user.id
     except Exception as e:
-        print(f"Ошибка отправки жалобы в админ-группу: {e}")
+        print(f"Ошибка отправки жалобы владельцу (он нажал /start у бота?): {e}")
         bot.send_message(message.chat.id, "⚠️ Не получилось отправить жалобу. Попробуй ещё раз чуть позже.")
         return
 
